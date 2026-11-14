@@ -9,10 +9,10 @@
 //
 // Override files are looked up in the scripts folder first, then in scripts\UMDMods\; the first one
 // found is the only one applied. "The scripts folder" is the folder this plugin loads from, or its
-// parent when the plugin sits in scripts\UMDMods\. Both folders are listed once, when the plugin
-// loads (ConvictionINI_*.ini / *.asi names only), so the ~90 INI reads cost no disk access except
-// reading the override files that exist. Override files added while the game runs are not seen
-// (the game reads its INIs at start-up anyway).
+// parent when the plugin sits in scripts\UMDMods\. Both folders are listed and every override file
+// is read once, when the plugin loads, so the ~90 INI reads cost no disk access. Override files
+// added or edited while the game runs change nothing until the next start, also for an INI the
+// game first reads later (co-op: both PCs keep what they started with).
 //
 // Until v2 this was 86 plugins, ConvictionINI_<Name>.asi, one per INI, each applying the
 // ConvictionINI_<Name>.ini next to it. Upgrading = delete every ConvictionINI_*.asi (scripts\ and
@@ -594,23 +594,54 @@ bool ApplySections(void* cfg, ApplyCtx& c, Overrides& o) {
     }
 }
 
-void ApplyOverrides(void* file, const char* name, const char* path) {
+// Every override file, read once when the plugin loads (DllMain); read-only afterwards.
+struct Loaded {
+    const char* stem;
     Overrides o;
-    if (!LoadOverrides(o, path)) {
-        Log(true, "%s: could not read %s; nothing applied", name, path);
-        FreeOverrides(o);
+    bool ok;
+};
+Loaded* g_loaded = nullptr;
+int g_nLoaded = 0;
+
+void PreloadOverrides() {
+    g_loaded = static_cast<Loaded*>(calloc(g_index.n ? g_index.n : 1, sizeof(Loaded)));
+    if (!g_loaded) return;
+    for (int i = 0; i < g_index.n; ++i) {
+        const IndexEntry& e = g_index.e[i];
+        if (e.kind != KIND_Ini || g_index.Find(e.stem, KIND_Ini) != e.dir) continue;
+        char path[MAX_PATH];
+        snprintf(path, sizeof(path), "%s\\%s%s.ini", DirPath(e.dir), kPrefix, e.stem);
+        Loaded& l = g_loaded[g_nLoaded++];
+        l.stem = e.stem;
+        l.o = Overrides();
+        l.ok = LoadOverrides(l.o, path);
+        if (l.ok && !l.o.nSecs) {  // only comments (the shipped templates): keep just the switches
+            free(l.o.text);
+            l.o.text = nullptr;
+        }
+    }
+}
+
+const Loaded* FindLoaded(const char* stem) {
+    for (int i = 0; i < g_nLoaded; ++i)
+        if (!_stricmp(g_loaded[i].stem, stem)) return &g_loaded[i];
+    return nullptr;
+}
+
+void ApplyOverrides(void* file, const char* name, const char* path, const Loaded* l) {
+    if (!l || !l->ok) {
+        Log(true, "%s: could not read %s at start-up; nothing applied", name, path);
         return;
     }
+    Overrides o = l->o;  // shallow copy: nothing below changes it
     ApplyCtx c{name, g_logOn || o.log, 0};
     if (!o.enabled) {
         Log(c.log, "%s: %s has Enabled=0; skipped", name, path);
-        FreeOverrides(o);
         return;
     }
     void* cfg = OwningCache(file, name);
     if (!cfg) {
         Log(c.log, "%s read, but no config cache owns it under that name; nothing applied", name);
-        FreeOverrides(o);
         return;
     }
     int& dirty = *reinterpret_cast<int*>(static_cast<BYTE*>(file) + FILE_Dirty);
@@ -619,7 +650,6 @@ void ApplyOverrides(void* file, const char* name, const char* path) {
     bool ok = ApplySections(cfg, c, o);
     dirty = wasDirty;  // never write the merged INI back to disk (also after a fault)
     if (ok) Log(c.log, "%s: %d change(s) applied", name, c.applied);
-    FreeOverrides(o);
 }
 
 // Files being applied right now (re-entry guard, per file: a different INI read from inside an
@@ -674,7 +704,7 @@ void OnIniRead(void* file, const char* name) {
         return;
     }
     __try {
-        ApplyOverrides(file, name, path);
+        ApplyOverrides(file, name, path, FindLoaded(stem));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         Log(true, "%s: applying %s faulted (code %08lX); the file may be partly overridden", name, path,
             GetExceptionCode());
@@ -802,6 +832,7 @@ BOOL APIENTRY DllMain(HMODULE mod, DWORD reason, LPVOID) {
     int nUmd = g_index.Scan(DIR_UMDMods, g_umd);
     int nIni = 0, nAsi = 0;
     for (int i = 0; i < g_index.n; ++i) (g_index.e[i].kind == KIND_Ini ? nIni : nAsi)++;
+    PreloadOverrides();
     Log(g_logOn, "Indexed %d file(s) in %s and %d in %s: %d override file(s), %d old per-INI plugin(s)",
         nScripts, g_scripts, nUmd, g_umd, nIni, nAsi);
     if (nAsi)
