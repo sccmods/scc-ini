@@ -457,7 +457,7 @@ bool CheckBytes(DWORD va, const char* hex) {
     }
 }
 
-// Shared with the other Conviction mods that patch code (see ConvictionBloom): one patch at a time.
+// Process-wide patch lock shared by every mod that patches code: one patch at a time.
 // Bounded wait, so a stuck holder can never hang the loader.
 bool WriteCode(DWORD at, const void* bytes, size_t n) {
     HANDLE m = CreateMutexA(nullptr, FALSE, "Local\\ConvictionCodePatch");
