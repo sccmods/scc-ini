@@ -2,16 +2,16 @@
 # One group per English text (en=...), then each language. check-ini lists what is missing.
 
 en=ENGINE INI OVERRIDES
-fr=SURCHARGES INI DU MOTEUR
-it=MODIFICHE INI DEL MOTORE
-de=ENGINE-INI-ÜBERSCHREIBUNGEN
+fr=SURCHARGES INI DU JEU
+it=MODIFICHE INI DEL GIOCO
+de=ENGINE-INI-WERTE
 es=AJUSTES INI DEL MOTOR
 nb=MOTOR-INI-OVERSTYRING
-nl=ENGINE-INI OVERSCHRIJVEN
-sv=MOTORNS INI-ÄNDRINGAR
+nl=ENGINE-INI-WAARDEN
+sv=MOTOR-INI-ÄNDRINGAR
 da=OVERSTYR MOTOR-INI
-ru=ПЕРЕОПРЕДЕЛЕНИЕ INI ДВИЖКА
-uk=ПЕРЕВИЗНАЧЕННЯ INI РУШІЯ
+ru=ПРАВКИ INI ДВИЖКА
+uk=ПЕРЕВИЗНАЧЕННЯ INI
 zh=引擎 INI 覆盖
 ar=تجاوزات INI للمحرك
 
