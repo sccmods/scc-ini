@@ -13,7 +13,6 @@ da=OVERSTYR MOTOR-INI
 ru=ПРАВКИ INI ДВИЖКА
 uk=ПЕРЕВИЗНАЧЕННЯ INI
 zh=引擎 INI 覆盖
-ar=تجاوزات INI للمحرك
 
 en=Changes the game's own INI settings from ConvictionINI_<Name>.ini files.
 fr=Modifie les réglages INI du jeu depuis les fichiers ConvictionINI_<Name>.ini.
@@ -27,7 +26,6 @@ da=Ændrer spillets egne INI-indstillinger fra ConvictionINI_<Name>.ini-filer.
 ru=Меняет собственные настройки INI игры из файлов ConvictionINI_<Name>.ini.
 uk=Змінює власні INI-налаштування гри з файлів ConvictionINI_<Name>.ini.
 zh=通过 ConvictionINI_<Name>.ini 文件修改游戏自身的 INI 设置。
-ar=يغير إعدادات INI الخاصة باللعبة من ملفات ConvictionINI_<Name>.ini.
 
 en=ENABLED
 fr=ACTIVÉ
@@ -41,7 +39,6 @@ da=AKTIVERET
 ru=ВКЛЮЧЕНО
 uk=УВІМКНЕНО
 zh=启用
-ar=مفعل
 
 en=Apply the override files.
 fr=Applique les fichiers de surcharge.
@@ -55,7 +52,6 @@ da=Anvend overstyringsfilerne.
 ru=Применять файлы переопределений.
 uk=Застосовувати файли перевизначень.
 zh=应用覆盖文件。
-ar=تطبيق ملفات التجاوز.
 
 en=LOG CHANGES
 fr=JOURNAL DES MODIFS
@@ -69,7 +65,6 @@ da=LOG ÆNDRINGER
 ru=ЗАПИСЫВАТЬ ИЗМЕНЕНИЯ
 uk=ЖУРНАЛ ЗМІН
 zh=记录更改
-ar=تسجيل التغييرات
 
 en=Write every changed key to the log.
 fr=Écrit chaque clé modifiée dans le journal.
@@ -83,4 +78,3 @@ da=Skriv hver ændret nøgle i loggen.
 ru=Записывать в журнал каждый измененный ключ.
 uk=Записувати кожен змінений ключ у журнал.
 zh=将每个更改的键写入日志。
-ar=كتابة كل مفتاح متغير في السجل.
