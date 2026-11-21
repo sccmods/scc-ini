@@ -1,0 +1,80 @@
+# ConvictionINI: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=ENGINE INI OVERRIDES
+fr=SURCHARGES INI
+it=MODIFICHE INI
+de=ENGINE-INI-WERTE
+es=AJUSTES INI DEL MOTOR
+nb=INI-OVERSTYRING
+nl=ENGINE-INI-WAARDEN
+sv=MOTOR-INI-ÄNDRINGAR
+da=OVERSTYR MOTOR-INI
+ru=ПРАВКИ INI ДВИЖКА
+uk=ПЕРЕВИЗНАЧЕННЯ INI
+zh=引擎 INI 覆盖
+
+en=Changes the game's own INI settings from ConvictionINI_<Name>.ini files.
+fr=Modifie les réglages INI du jeu depuis les fichiers ConvictionINI_<Name>.ini.
+it=Modifica le impostazioni INI del gioco dai file ConvictionINI_<Name>.ini.
+de=Ändert die INI-Einstellungen des Spiels über Dateien namens ConvictionINI_<Name>.ini.
+es=Cambia los ajustes INI del propio juego desde archivos ConvictionINI_<Name>.ini.
+nb=Endrer spillets egne INI-innstillinger fra ConvictionINI_<Name>.ini-filer.
+nl=Wijzigt de eigen INI-instellingen van de game vanuit ConvictionINI_<Name>.ini-bestanden.
+sv=Ändrar spelets egna INI-inställningar från ConvictionINI_<Name>.ini-filer.
+da=Ændrer spillets egne INI-indstillinger fra ConvictionINI_<Name>.ini-filer.
+ru=Меняет собственные настройки INI игры из файлов ConvictionINI_<Name>.ini.
+uk=Змінює власні INI-налаштування гри з файлів ConvictionINI_<Name>.ini.
+zh=通过 ConvictionINI_<Name>.ini 文件修改游戏自身的 INI 设置。
+
+en=ENABLED
+fr=ACTIVÉ
+it=ATTIVA
+de=AKTIVIERT
+es=ACTIVADO
+nb=AKTIVERT
+nl=INGESCHAKELD
+sv=AKTIVERAD
+da=AKTIVERET
+ru=ВКЛЮЧЕНО
+uk=УВІМКНЕНО
+zh=启用
+
+en=Apply the override files.
+fr=Applique les fichiers de surcharge.
+it=Applica i file di modifica.
+de=Die Überschreibungsdateien anwenden.
+es=Aplica los archivos de ajustes.
+nb=Bruk overstyringsfilene.
+nl=Pas de overschrijfbestanden toe.
+sv=Använd ändringsfilerna.
+da=Anvend overstyringsfilerne.
+ru=Применять файлы переопределений.
+uk=Застосовувати файли перевизначень.
+zh=应用覆盖文件。
+
+en=LOG CHANGES
+fr=JOURNAL DES MODIFS
+it=REGISTRA MODIFICHE
+de=ÄNDERUNGEN LOGGEN
+es=REGISTRAR CAMBIOS
+nb=LOGG ENDRINGER
+nl=WIJZIGINGEN LOGGEN
+sv=LOGGA ÄNDRINGAR
+da=LOG ÆNDRINGER
+ru=ЗАПИСЫВАТЬ ИЗМЕНЕНИЯ
+uk=ЖУРНАЛ ЗМІН
+zh=记录更改
+
+en=Write every changed key to the log.
+fr=Écrit chaque clé modifiée dans le journal.
+it=Scrive nel log ogni chiave modificata.
+de=Jeden geänderten Schlüssel ins Log schreiben.
+es=Escribe en el registro cada clave modificada.
+nb=Skriv hver endrede nøkkel til loggen.
+nl=Schrijf elke gewijzigde sleutel naar het log.
+sv=Skriv varje ändrad nyckel till loggen.
+da=Skriv hver ændret nøgle i loggen.
+ru=Записывать в журнал каждый измененный ключ.
+uk=Записувати кожен змінений ключ у журнал.
+zh=将每个更改的键写入日志。
