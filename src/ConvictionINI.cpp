@@ -22,7 +22,8 @@
 // a copy in scripts\UMDMods\ stays off when scripts\ConvictionINI.asi exists, and any further copy
 // finds the per-process event Local\ConvictionINI.Hook.<pid> already created and stays off.
 //
-// How the game reads its INIs (see notes\ini-overrides.md):
+// How the game reads its INIs (see notes\ini-overrides.md; retail 1.04 addresses, the Ubisoft Connect
+// 2015 build has the same code at other addresses, kUbi below; any other exe: the plugin stays off):
 //   GConfig ([0x13A0FE0], TConfigCacheIni<char>, vtable 0xF40534) keeps a TMap<FString, FConfigFile>
 //   at +4. FConfigCacheIni::Find (0x43EBAB) adds an entry for a file it has not seen and calls
 //   FConfigFile::Read (0x43E7B0, __thiscall(file, const char* name, FFileManager*), ret 8), which
@@ -61,14 +62,18 @@
 #include <string.h>
 #include <stdarg.h>
 #include <share.h>
+#ifndef SCC_TEST
+#include "scc.h"  // scc::GameBuild only
+#endif
 
 namespace {
 
-constexpr DWORD FN_ConfigFileRead = 0x0043E7B0;  // void __thiscall(FConfigFile*, const char* name, FFileManager*)
-constexpr DWORD FN_MapFind = 0x0043DD0E;         // FConfigFile* __thiscall(TMap<FString,FConfigFile>*, FString*)
-constexpr DWORD VA_GConfig = 0x013A0FE0;         // FConfigCache* (char)
-constexpr DWORD VA_GConfig2 = 0x013A0FE4;        // second cache created right after it
-constexpr DWORD VT_ConfigCacheIni = 0x00F40534;  // TConfigCacheIni<char>
+// Retail 1.04 addresses; Ubisoft Connect 2015 ones are in kUbi (CheckGame picks the running build).
+DWORD FN_ConfigFileRead = 0x0043E7B0;  // void __thiscall(FConfigFile*, const char* name, FFileManager*)
+DWORD FN_MapFind = 0x0043DD0E;         // FConfigFile* __thiscall(TMap<FString,FConfigFile>*, FString*)
+DWORD VA_GConfig = 0x013A0FE0;         // FConfigCache* (char)
+DWORD VA_GConfig2 = 0x013A0FE4;        // second cache created right after it
+DWORD VT_ConfigCacheIni = 0x00F40534;  // TConfigCacheIni<char>
 constexpr DWORD CFG_Files = 0x4;                 // TMap<FString, FConfigFile>
 constexpr DWORD FILE_Dirty = 0x18;
 constexpr DWORD PAIR_Size = 0x34;                // section TMultiMap<FString,FString> pair
@@ -746,22 +751,48 @@ bool InstallReadHook() {
     return WriteCode(FN_ConfigFileRead, j, 5);
 }
 
+// Per exe build: the globals above, the vtable slots this plugin calls, and the Find / Read / GConfig
+// code it checks.
+struct GameAddrs {
+    DWORD read, mapFind, gconfig, gconfig2, vt;
+    DWORD getSection, emptySection, setString, setArray;
+    DWORD findMap, findCallsRead, readRet, gconfigStore;
+    const char *findMapHex, *findCallsReadHex, *gconfigStoreHex;
+};
+const GameAddrs kRetail = {0x0043E7B0, 0x0043DD0E, 0x013A0FE0, 0x013A0FE4, 0x00F40534,
+                           0x0043EFCC, 0x0043F243, 0x0043F0B1, 0x0043F3E7,
+                           0x0043EBEC, 0x0043EC94, 0x0043EA3B, 0x0044552D,
+                           "8D 7E 04 50 8B CF E8 17 F1 FF FF", "E8 17 FB FF FF", "A3 E0 0F 3A 01"};
+const GameAddrs kUbi = {0x0043F072, 0x0043E85B, 0x013A20A0, 0x013A20A4, 0x00F40574,
+                        0x0043F86F, 0x0043FAE6, 0x0043F954, 0x0043FC8A,
+                        0x0043F48F, 0x0043F537, 0x0043F2FD, 0x00445E0C,
+                        "8D 7E 04 50 8B CF E8 C1 F3 FF FF", "E8 36 FB FF FF", "A3 A0 20 3A 01"};
+
 bool CheckGame() {
     if (GetModuleHandleA(nullptr) != reinterpret_cast<HMODULE>(0x400000)) return false;
+    const int build = scc::GameBuild();
+    if (build == scc::BUILD_UNKNOWN) return false;
+    Log(g_logOn, "Game build: %s", scc::BuildName(build));
+    const GameAddrs& a = build == scc::BUILD_UBI2015 ? kUbi : kRetail;
+    FN_ConfigFileRead = a.read;
+    FN_MapFind = a.mapFind;
+    VA_GConfig = a.gconfig;
+    VA_GConfig2 = a.gconfig2;
+    VT_ConfigCacheIni = a.vt;
     // vtable slots this plugin calls, the map lookup and the Find code that calls Read
     const DWORD* vt = reinterpret_cast<const DWORD*>(VT_ConfigCacheIni);
     __try {
-        if (vt[VF_GetSectionPrivate / 4] != 0x0043EFCC || vt[VF_EmptySection / 4] != 0x0043F243 ||
-            vt[VF_SetString / 4] != 0x0043F0B1 || vt[VF_SetArray / 4] != 0x0043F3E7)
+        if (vt[VF_GetSectionPrivate / 4] != a.getSection || vt[VF_EmptySection / 4] != a.emptySection ||
+            vt[VF_SetString / 4] != a.setString || vt[VF_SetArray / 4] != a.setArray)
             return false;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }
     return CheckBytes(FN_MapFind, "53 56 8B D9 8B 73") &&
-           CheckBytes(0x0043EBEC, "8D 7E 04 50 8B CF E8 17 F1 FF FF") &&  // Find: map at cache+4, MapFind
-           CheckBytes(0x0043EC94, "E8 17 FB FF FF") &&                     // Find calls Read
-           CheckBytes(0x0043EA3B, "C2 08 00") &&                           // Read: ret 8
-           CheckBytes(0x0044552D, "A3 E0 0F 3A 01");                       // GConfig store
+           CheckBytes(a.findMap, a.findMapHex) &&              // Find: map at cache+4, MapFind
+           CheckBytes(a.findCallsRead, a.findCallsReadHex) &&  // Find calls Read
+           CheckBytes(a.readRet, "C2 08 00") &&                // Read: ret 8
+           CheckBytes(a.gconfigStore, a.gconfigStoreHex);      // GConfig store
 }
 #endif  // !SCC_TEST
 
