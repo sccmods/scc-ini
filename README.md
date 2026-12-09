@@ -16,3 +16,8 @@ In [SCC Mod Manager](https://github.com/sccmods/modmanager), press **+** and pic
 
 Clone [sccmods/modmanager](https://github.com/sccmods/modmanager), run `clone.bat` (puts this repo in
 `mods\INI\`), then `build.bat INI`. Needs Visual Studio 2022+ with the x86 C++ tools.
+
+## License
+
+MIT ([LICENSE](LICENSE)), except `templates/`: those are the game's own settings files with
+Ubisoft's comments, copied from Splinter Cell: Conviction. They stay Ubisoft's and aren't covered.
