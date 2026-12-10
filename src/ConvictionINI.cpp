@@ -447,6 +447,7 @@ void MergeKey(const Section& s, int i, const StrList& before, StrList& list, boo
 // Game calls
 // ---------------------------------------------------------------------------------------------
 bool CheckBytes(DWORD va, const char* hex) {
+    hex = scc::SteamPattern(va, hex);
     auto p = reinterpret_cast<const BYTE*>(va);
     __try {
         for (const char* h = hex; *h;) {
@@ -767,13 +768,17 @@ const GameAddrs kUbi = {0x0043F072, 0x0043E85B, 0x013A20A0, 0x013A20A4, 0x00F405
                         0x0043F86F, 0x0043FAE6, 0x0043F954, 0x0043FC8A,
                         0x0043F48F, 0x0043F537, 0x0043F2FD, 0x00445E0C,
                         "8D 7E 04 50 8B CF E8 C1 F3 FF FF", "E8 36 FB FF FF", "A3 A0 20 3A 01"};
+const GameAddrs kSteam = {scc::VA(0, 0x0043F072), scc::VA(0, 0x0043E85B), scc::VA(0, 0x013A20A0), scc::VA(0, 0x013A20A4), scc::VA(0, 0x00F40574),
+                        scc::VA(0, 0x0043F86F), scc::VA(0, 0x0043FAE6), scc::VA(0, 0x0043F954), scc::VA(0, 0x0043FC8A),
+                        scc::VA(0, 0x0043F48F), scc::VA(0, 0x0043F537), scc::VA(0, 0x0043F2FD), scc::VA(0, 0x00445E0C),
+                        "8D 7E 04 50 8B CF E8 C1 F3 FF FF", "E8 36 FB FF FF", "A3 A0 20 3A 01"};
 
 bool CheckGame() {
     if (GetModuleHandleA(nullptr) != reinterpret_cast<HMODULE>(0x400000)) return false;
     const int build = scc::GameBuild();
     if (build == scc::BUILD_UNKNOWN) return false;
     Log(g_logOn, "Game build: %s", scc::BuildName(build));
-    const GameAddrs& a = build == scc::BUILD_UBI2015 ? kUbi : kRetail;
+    const GameAddrs& a = build == scc::BUILD_STEAM ? kSteam : scc::UbiLayout(build) ? kUbi : kRetail;
     FN_ConfigFileRead = a.read;
     FN_MapFind = a.mapFind;
     VA_GConfig = a.gconfig;
